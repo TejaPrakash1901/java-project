@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexHR — Human Resource Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #07080f;
+  --surface:   #0e0f1a;
+  --surface2:  #151623;
+  --surface3:  #1c1e30;
+  --surface4:  #22253a;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.11);
+  --border3:   rgba(255,255,255,0.18);
+
+  --hr:        #f05a7e;
+  --hr2:       #ff8fab;
+  --hr-glow:   rgba(240,90,126,0.22);
+  --emp:       #6c63ff;
+  --emp2:      #a89cff;
+  --emp-glow:  rgba(108,99,255,0.22);
+
+  --green:     #00d9a3;
+  --yellow:    #ffc043;
+  --red:       #ff5370;
+  --blue:      #4fc3f7;
+
+  --text:      #eaeeff;
+  --text2:     #8b90b8;
+  --text3:     #454870;
+  --text4:     #2e3050;
+
+  --r:  14px;
+  --r2: 10px;
+  --r3: 8px;
+  --sidebar-w: 256px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NOISE ─── */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── SCREENS ─── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; }
+
+/* ══════════════════════════
+   LOGIN
+══════════════════════════ */
+#login-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  animation: orbFloat 8s ease-in-out infinite;
+}
+.orb1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(108,99,255,0.18), transparent 70%); top: -150px; right: -100px; animation-delay: 0s; }
+.orb2 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(240,90,126,0.15), transparent 70%); bottom: -100px; left: -80px; animation-delay: -4s; }
+.orb3 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(0,217,163,0.09), transparent 70%); top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: -2s; }
+
+@keyframes orbFloat {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-30px) scale(1.05); }
+}
+
+.login-wrap {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 440px;
+  padding: 20px;
+}
+
+.login-brand {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.brand-icon {
+  width: 64px; height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--emp), var(--hr));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 0 0 1px rgba(108,99,255,0.4), 0 0 60px rgba(108,99,255,0.3);
+  animation: iconPulse 3s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+  0%,100% { box-shadow: 0 0 0 1px rgba(108,99,255,0.4), 0 0 40px rgba(108,99,255,0.25); }
+  50% { box-shadow: 0 0 0 1px rgba(108,99,255,0.6), 0 0 70px rgba(108,99,255,0.4); }
+}
+
+.login-brand h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, #ffffff 0%, #8b90b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.login-brand span {
+  display: block;
+  font-size: 12px;
+  color: var(--text3);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.glass-card {
+  background: rgba(14,15,26,0.85);
+  border: 1px solid var(--border2);
+  border-radius: 24px;
+  padding: 32px;
+  backdrop-filter: blur(30px);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+.role-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.role-tab {
+  position: relative;
+  padding: 20px 16px;
+  border-radius: var(--r);
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all 0.25s;
+  text-align: center;
+  overflow: hidden;
+}
+
+.role-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.25s;
+  border-radius: inherit;
+}
+
+.role-tab.hr-tab::before  { background: radial-gradient(ellipse at center, var(--hr-glow), transparent 70%); }
+.role-tab.emp-tab::before { background: radial-gradient(ellipse at center, var(--emp-glow), transparent 70%); }
+
+.role-tab:hover::before, .role-tab.selected::before { opacity: 1; }
+
+.role-tab.selected.hr-tab  { border-color: var(--hr);  background: rgba(240,90,126,0.06); }
+.role-tab.selected.emp-tab { border-color: var(--emp); background: rgba(108,99,255,0.06); }
+
+.role-tab:hover { transform: translateY(-2px); border-color: var(--border2); }
+.role-tab.selected { transform: translateY(-2px); }
+
+.tab-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.hr-tab  .tab-icon { background: rgba(240,90,126,0.15); }
+.emp-tab .tab-icon { background: rgba(108,99,255,0.15); }
+
+.role-tab h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hr-tab.selected  h3 { color: var(--hr);  }
+.emp-tab.selected h3 { color: var(--emp); }
+
+.role-tab p { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+.input-group { margin-bottom: 18px; }
+
+.input-group label {
+  display: block;
+  font-size: 11px;
+  color: var(--text2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.input-group input {
+  width: 100%;
+  background: var(--surface3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r2);
+  padding: 13px 16px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+  transition: all 0.2s;
+}
+
+.input-group input:focus {
+  border-color: var(--emp);
+  background: var(--surface4);
+  box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+}
+
+.input-group input.hr-input:focus { border-color: var(--hr); box-shadow: 0 0 0 3px rgba(240,90,126,0.12); }
+.input-group input::placeholder { color: var(--text3); }
+
+.signin-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: var(--r2);
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.signin-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.1);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.signin-btn:hover::after { opacity: 1; }
+.signin-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+.signin-btn:active { transform: scale(0.98); }
+
+.signin-btn.hr-btn  { background: linear-gradient(135deg, var(--hr), #d63060); color: #fff; }
+.signin-btn.emp-btn { background: linear-gradient(135deg, var(--emp), #4033cc); color: #fff; }
+
+.login-hint {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--text3);
+  line-height: 1.8;
+}
+
+.login-hint strong { color: var(--text2); }
+
+/* ══════════════════════════
+   LAYOUT
+══════════════════════════ */
+#hr-screen, #emp-screen { flex-direction: row; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  z-index: 100;
+  padding: 0;
+  overflow: hidden;
+}
+
+.sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: rgba(14,15,26,0.97);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+}
+
+.sidebar-head {
+  padding: 24px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.s-logo {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  flex-shrink: 0;
+}
+
+.hr-sidebar  .s-logo { background: linear-gradient(135deg, rgba(240,90,126,0.3), rgba(240,90,126,0.15)); color: var(--hr); border: 1px solid rgba(240,90,126,0.3); }
+.emp-sidebar .s-logo { background: linear-gradient(135deg, rgba(108,99,255,0.3), rgba(108,99,255,0.15)); color: var(--emp); border: 1px solid rgba(108,99,255,0.3); }
+
+.s-title { line-height: 1.2; }
+.s-title h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+.s-title small { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.hr-sidebar  .s-title small { color: var(--hr); }
+.emp-sidebar .s-title small { color: var(--emp); }
+
+.sidebar-user {
+  margin: 16px 14px;
+  padding: 12px 14px;
+  border-radius: var(--r2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.hr-sidebar  .user-avatar { background: linear-gradient(135deg, var(--hr), #d63060); color: #fff; }
+.emp-sidebar .user-avatar { background: linear-gradient(135deg, var(--emp), #4033cc); color: #fff; }
+
+.user-info { overflow: hidden; }
+.user-info p { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info span { font-size: 11px; color: var(--text3); }
+
+.sidebar-nav {
+  flex: 1;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+}
+
+.nav-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text4);
+  padding: 12px 10px 6px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--r3);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text3);
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+  position: relative;
+}
+
+.nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.7; }
+
+.nav-btn:hover { background: var(--surface2); color: var(--text2); }
+.nav-btn:hover svg { opacity: 1; }
+
+.nav-btn.active { color: var(--text); font-weight: 600; background: var(--surface3); }
+.nav-btn.active svg { opacity: 1; }
+
+.hr-sidebar  .nav-btn.active { color: var(--hr2);  background: rgba(240,90,126,0.1); }
+.emp-sidebar .nav-btn.active { color: var(--emp2); background: rgba(108,99,255,0.1); }
+
+.nav-btn .nav-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  margin-left: auto;
+  flex-shrink: 0;
+  display: none;
+}
+
+.nav-btn.has-badge .nav-dot { display: block; background: var(--yellow); }
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.hr-sidebar  .nav-badge { background: rgba(240,90,126,0.2); color: var(--hr); }
+.emp-sidebar .nav-badge { background: rgba(108,99,255,0.2); color: var(--emp); }
+
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: var(--r3);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text3);
+  background: none;
+  border: none;
+  width: 100%;
+  transition: all 0.15s;
+}
+
+.logout-btn svg { width: 15px; height: 15px; }
+.logout-btn:hover { background: rgba(255,83,112,0.1); color: var(--red); }
+
+/* ─── MAIN CONTENT ─── */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+/* ─── TOPBAR ─── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(7,8,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topbar-left h3 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.topbar-left p { font-size: 12px; color: var(--text3); margin-top: 1px; }
+
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.tb-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+}
+
+.tb-chip .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ─── PANELS ─── */
+.panel { display: none; }
+.panel.active { display: block; animation: panelIn 0.25s ease; }
+.panel-body { padding: 28px 32px; }
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── STATS GRID ─── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.kpi-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.kpi-card:hover::before { opacity: 1; }
+
+.kpi-card.blue-card::before   { background: radial-gradient(ellipse 100% 100% at 0% 0%, rgba(79,195,247,0.06), transparent 60%); }
+.kpi-card.green-card::before  { background: radial-gradient(ellipse 100% 100% at 0% 0%, rgba(0,217,163,0.06), transparent 60%); }
+.kpi-card.yellow-card::before { background: radial-gradient(ellipse 100% 100% at 0% 0%, rgba(255,192,67,0.06), transparent 60%); }
+.kpi-card.red-card::before    { background: radial-gradient(ellipse 100% 100% at 0% 0%, rgba(255,83,112,0.06), transparent 60%); }
+.kpi-card.hr-card::before     { background: radial-gradient(ellipse 100% 100% at 0% 0%, rgba(240,90,126,0.06), transparent 60%); }
+.kpi-card.emp-card::before    { background: radial-gradient(ellipse 100% 100% at 0% 0%, rgba(108,99,255,0.06), transparent 60%); }
+
+.kpi-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.kpi-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kpi-icon svg { width: 18px; height: 18px; }
+
+.kpi-icon.blue   { background: rgba(79,195,247,0.12);  color: var(--blue); }
+.kpi-icon.green  { background: rgba(0,217,163,0.12);   color: var(--green); }
+.kpi-icon.yellow { background: rgba(255,192,67,0.12);  color: var(--yellow); }
+.kpi-icon.red    { background: rgba(255,83,112,0.12);  color: var(--red); }
+.kpi-icon.hr     { background: rgba(240,90,126,0.12);  color: var(--hr); }
+.kpi-icon.emp    { background: rgba(108,99,255,0.12);  color: var(--emp); }
+
+.kpi-trend {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.trend-up   { background: rgba(0,217,163,0.12); color: var(--green); }
+.trend-warn { background: rgba(255,192,67,0.12); color: var(--yellow); }
+.trend-down { background: rgba(255,83,112,0.12); color: var(--red); }
+
+.kpi-val {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.kpi-val.blue   { color: var(--blue); }
+.kpi-val.green  { color: var(--green); }
+.kpi-val.yellow { color: var(--yellow); }
+.kpi-val.red    { color: var(--red); }
+.kpi-val.hr     { color: var(--hr); }
+.kpi-val.emp    { color: var(--emp); }
+.kpi-val.sm     { font-size: 20px; letter-spacing: -0.5px; padding-top: 6px; }
+
+.kpi-label { font-size: 12px; color: var(--text3); font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase; }
+.kpi-sub   { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.card-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-head h4 {
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-head h4 svg { width: 16px; height: 16px; opacity: 0.6; }
+
+.card-body { padding: 20px 22px; }
+
+/* ─── TABLE ─── */
+.tbl-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+
+thead th {
+  text-align: left;
+  padding: 9px 14px;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--surface2); }
+
+tbody td {
+  padding: 13px 14px;
+  color: var(--text2);
+  vertical-align: middle;
+}
+
+tbody td:first-child { font-weight: 600; color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+.td-name { display: flex; align-items: center; gap: 10px; }
+
+.mini-avatar {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ─── BADGES ─── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.badge-active   { background: rgba(0,217,163,0.12);  color: var(--green); border: 1px solid rgba(0,217,163,0.2); }
+.badge-inactive { background: rgba(255,83,112,0.1);  color: var(--red);   border: 1px solid rgba(255,83,112,0.15); }
+.badge-pending  { background: rgba(255,192,67,0.1);  color: var(--yellow); border: 1px solid rgba(255,192,67,0.15); }
+.badge-approved { background: rgba(0,217,163,0.12);  color: var(--green); border: 1px solid rgba(0,217,163,0.2); }
+.badge-rejected { background: rgba(255,83,112,0.1);  color: var(--red);   border: 1px solid rgba(255,83,112,0.15); }
+.badge-full     { background: rgba(0,217,163,0.12);  color: var(--green); }
+.badge-half     { background: rgba(255,192,67,0.1);  color: var(--yellow); }
+.badge-absent   { background: rgba(255,83,112,0.1);  color: var(--red); }
+
+/* ─── BUTTONS ─── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--r3);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+
+.btn svg { width: 14px; height: 14px; }
+
+.btn:active { transform: scale(0.97); }
+
+.btn-hr    { background: linear-gradient(135deg, var(--hr), #c93060); color: #fff; }
+.btn-hr:hover    { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(240,90,126,0.35); }
+
+.btn-emp   { background: linear-gradient(135deg, var(--emp), #4033cc); color: #fff; }
+.btn-emp:hover   { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.35); }
+
+.btn-ghost {
+  background: var(--surface3);
+  color: var(--text2);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { background: var(--surface4); color: var(--text); }
+
+.btn-danger { background: rgba(255,83,112,0.12); color: var(--red); border: 1px solid rgba(255,83,112,0.2); }
+.btn-danger:hover { background: rgba(255,83,112,0.2); }
+
+.btn-success { background: rgba(0,217,163,0.1); color: var(--green); border: 1px solid rgba(0,217,163,0.2); }
+.btn-success:hover { background: rgba(0,217,163,0.18); }
+
+.btn-sm { padding: 6px 13px; font-size: 12px; }
+
+/* ─── FORM ─── */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.fg { display: flex; flex-direction: column; gap: 7px; }
+.fg.full { grid-column: 1 / -1; }
+
+.fg label {
+  font-size: 11px;
+  color: var(--text2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.fg input,
+.fg select,
+.fg textarea {
+  background: var(--surface3);
+  border: 1.5px solid var(--border2);
+  border-radius: var(--r3);
+  padding: 11px 14px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: all 0.2s;
+}
+
+.fg input:focus,
+.fg select:focus,
+.fg textarea:focus { border-color: var(--emp); box-shadow: 0 0 0 3px rgba(108,99,255,0.1); background: var(--surface4); }
+
+.fg select option { background: var(--surface3); }
+.fg textarea { resize: vertical; min-height: 90px; }
+.fg input::placeholder, .fg textarea::placeholder { color: var(--text3); }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(12px);
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border3);
+  border-radius: 20px;
+  padding: 0;
+  width: 100%;
+  max-width: 500px;
+  animation: modalPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.92) translateY(20px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-head {
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-head h3 { font-size: 18px; font-weight: 700; }
+
+.modal-close {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--surface3);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text2);
+  transition: all 0.15s;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.modal-close:hover { background: var(--surface4); color: var(--text); }
+
+.modal-body { padding: 24px; }
+.modal-foot { padding: 18px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ─── PROFILE CARD ─── */
+.profile-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-hero::before {
+  content: '';
+  position: absolute;
+  right: -80px;
+  top: -80px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--emp-glow), transparent 70%);
+  pointer-events: none;
+}
+
+.big-avatar {
+  width: 72px; height: 72px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 800;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--emp), #4033cc);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(108,99,255,0.3), 0 8px 24px rgba(108,99,255,0.25);
+}
+
+.profile-details h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+.profile-details .profile-role { font-size: 13px; color: var(--emp2); font-weight: 600; margin-top: 3px; }
+
+.profile-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.profile-meta-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r3);
+  padding: 12px 16px;
+}
+
+.profile-meta-item label {
+  display: block;
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.profile-meta-item span { font-size: 14px; font-weight: 600; color: var(--text); }
+
+/* ─── ATTENDANCE SUMMARY ─── */
+.att-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.att-kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.att-kpi:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.att-kpi .att-num {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.att-kpi.full-kpi  .att-num { color: var(--green); }
+.att-kpi.half-kpi  .att-num { color: var(--yellow); }
+.att-kpi.abs-kpi   .att-num { color: var(--red); }
+
+.att-kpi .att-lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+
+/* ─── CHIPS ─── */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+.chip {
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-size: 12.5px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text3);
+  transition: all 0.15s;
+  font-weight: 600;
+}
+
+.chip:hover { border-color: var(--border2); color: var(--text2); }
+.chip.active { background: var(--emp); border-color: var(--emp); color: #fff; }
+.hr-chips .chip.active { background: var(--hr); border-color: var(--hr); color: #fff; }
+
+/* ─── PAYSLIP ─── */
+.payslip-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  max-width: 480px;
+}
+
+.payslip-header {
+  padding: 20px 24px;
+  background: linear-gradient(135deg, var(--emp), #4033cc);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.payslip-header h3 { font-size: 18px; font-weight: 800; color: #fff; }
+.payslip-header span { font-size: 13px; color: rgba(255,255,255,0.7); }
+
+.payslip-body { padding: 22px 24px; }
+
+.pay-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.pay-row:last-child { border-bottom: none; }
+.pay-row .pay-lbl { color: var(--text2); }
+.pay-row .pay-amt { font-weight: 600; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+.pay-row.deduction .pay-amt { color: var(--red); }
+
+.pay-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+}
+
+.pay-total .pay-lbl { font-size: 16px; font-weight: 700; color: var(--text); }
+.pay-total .pay-amt { font-size: 24px; font-weight: 800; color: var(--green); font-family: 'JetBrains Mono', monospace; letter-spacing: -1px; }
+
+/* ─── PAYROLL ACTIONS ─── */
+.payroll-cta {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 28px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.payroll-icon-box {
+  width: 60px; height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+  background: var(--surface2);
+}
+
+.payroll-cta-text h4 { font-size: 17px; font-weight: 700; margin-bottom: 5px; }
+.payroll-cta-text p { font-size: 13px; color: var(--text3); line-height: 1.5; }
+
+/* ─── EMPTY STATE ─── */
+.empty {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--text3);
+}
+
+.empty-icon {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.empty p { font-size: 14px; margin-top: 6px; }
+.empty strong { font-size: 16px; font-weight: 700; color: var(--text2); display: block; }
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: var(--surface3);
+  border: 1px solid var(--border3);
+  border-radius: var(--r2);
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 9998;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+  transform: translateY(20px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  max-width: 340px;
+}
+
+#toast.show { transform: translateY(0); opacity: 1; }
+
+.toast-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface4); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* ─── DEPT OVERVIEW GRID ─── */
+.dept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.dept-mini {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 16px;
+  transition: all 0.2s;
+}
+
+.dept-mini:hover { border-color: var(--border2); transform: translateY(-2px); }
+.dept-mini h5 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.dept-mini .dept-count { font-size: 28px; font-weight: 800; color: var(--emp); letter-spacing: -1px; }
+.dept-mini small { font-size: 11px; color: var(--text3); }
+
+/* ─── MONTH INPUT ─── */
+input[type="month"],
+input[type="date"] {
+  color-scheme: dark;
+}
+
+/* ─── INLINE STYLES REPLACEMENTS ─── */
+.action-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* responsive */
+@media (max-width: 900px) {
+  :root { --sidebar-w: 200px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════ LOGIN ════════ -->
+<div class="screen active" id="login-screen">
+  <div class="login-orb orb1"></div>
+  <div class="login-orb orb2"></div>
+  <div class="login-orb orb3"></div>
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="brand-icon">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <h1>NexHR</h1>
+      <span>Human Resource Management System</span>
+    </div>
+
+    <div class="glass-card">
+      <div class="role-tabs">
+        <div class="role-tab hr-tab selected" id="role-hr" onclick="selectRole('hr')">
+          <div class="tab-icon">👩‍💼</div>
+          <h3>HR Admin</h3>
+          <p>Full access</p>
+        </div>
+        <div class="role-tab emp-tab" id="role-emp" onclick="selectRole('emp')">
+          <div class="tab-icon">👤</div>
+          <h3>Employee</h3>
+          <p>Self-service</p>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label id="id-label">HR ID</label>
+        <input type="text" id="login-id" placeholder="Enter your ID" />
+      </div>
+
+      <button class="signin-btn hr-btn" id="login-btn" onclick="doLogin()">
+        Sign In &nbsp;→
+      </button>
+    </div>
+
+    <p class="login-hint">
+      Demo HR ID: <strong>HR001</strong> &nbsp;·&nbsp; Employee ID: <strong>EMP001</strong>
+    </p>
+  </div>
+</div>
+
+<!-- ════════ HR SCREEN ════════ -->
+<div class="screen" id="hr-screen">
+
+  <aside class="sidebar hr-sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-head">
+        <div class="s-logo">HR</div>
+        <div class="s-title">
+          <h2>NexHR</h2>
+          <small>HR Portal</small>
+        </div>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="user-avatar" id="hr-avatar-sb">HR</div>
+        <div class="user-info">
+          <p id="hr-user-name">HR Admin</p>
+          <span>Administrator</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <button class="nav-btn active" onclick="showPanel('hr','overview')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button class="nav-btn" onclick="showPanel('hr','employees')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Employees
+        </button>
+        <button class="nav-btn" onclick="showPanel('hr','departments')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Departments
+        </button>
+
+        <div class="nav-section-label">Operations</div>
+        <button class="nav-btn" id="nav-hr-attendance" onclick="showPanel('hr','attendance')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Attendance
+        </button>
+        <button class="nav-btn" id="nav-hr-leaves" onclick="showPanel('hr','leaves')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Leave Requests
+          <span class="nav-badge" id="leave-badge-nav" style="display:none">0</span>
+        </button>
+        <button class="nav-btn" onclick="showPanel('hr','payroll')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Payroll
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar" id="hr-topbar">
+      <div class="topbar-left">
+        <h3 id="hr-topbar-title">Dashboard Overview</h3>
+        <p id="hr-topbar-sub">Welcome back, HR Admin</p>
+      </div>
+      <div class="topbar-right">
+        <div class="tb-chip"><span class="dot"></span><span id="today-date-hr"></span></div>
+      </div>
+    </div>
+
+    <!-- HR: OVERVIEW -->
+    <div class="panel active" id="hr-overview">
+      <div class="panel-body">
+        <div class="kpi-grid">
+          <div class="kpi-card blue-card">
+            <div class="kpi-top">
+              <div class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <span class="kpi-trend trend-up">Active</span>
+            </div>
+            <div class="kpi-val blue" id="stat-total">5</div>
+            <div class="kpi-label">Total Employees</div>
+            <div class="kpi-sub">Current headcount</div>
+          </div>
+          <div class="kpi-card green-card">
+            <div class="kpi-top">
+              <div class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+              <span class="kpi-trend trend-up">Today</span>
+            </div>
+            <div class="kpi-val green" id="stat-present">4</div>
+            <div class="kpi-label">Present Today</div>
+            <div class="kpi-sub">Full + half days</div>
+          </div>
+          <div class="kpi-card yellow-card">
+            <div class="kpi-top">
+              <div class="kpi-icon yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+              <span class="kpi-trend trend-warn">Review</span>
+            </div>
+            <div class="kpi-val yellow">2</div>
+            <div class="kpi-label">Pending Leaves</div>
+            <div class="kpi-sub">Awaiting approval</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon hr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+              <span class="kpi-trend trend-warn" id="stat-payroll-badge">Pending</span>
+            </div>
+            <div class="kpi-val hr sm" id="stat-payroll">Pending</div>
+            <div class="kpi-label">Payroll Status</div>
+            <div class="kpi-sub">This month</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              Department Summary
+            </h4>
+          </div>
+          <div class="card-body">
+            <div class="dept-grid" id="dept-overview-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HR: EMPLOYEES -->
+    <div class="panel" id="hr-employees">
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-head">
+            <h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              Employee Directory
+            </h4>
+            <button class="btn btn-hr btn-sm" onclick="openModal('add-emp-modal')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add Employee
+            </button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Emp ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Mobile</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="emp-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HR: DEPARTMENTS -->
+    <div class="panel" id="hr-departments">
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-head">
+            <h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              Department & Designation
+            </h4>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Emp ID</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Designation</th>
+                  <th>Day Wage</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dept-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HR: ATTENDANCE -->
+    <div class="panel" id="hr-attendance">
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-head">
+            <h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg>
+              Attendance Records
+            </h4>
+            <button class="btn btn-hr btn-sm" onclick="openModal('mark-att-modal')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Mark Attendance
+            </button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>Emp ID</th><th>Name</th><th>Date</th><th>Status</th></tr>
+              </thead>
+              <tbody id="att-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HR: LEAVES -->
+    <div class="panel" id="hr-leaves">
+      <div class="panel-body">
+        <div class="chips hr-chips">
+          <span class="chip active" onclick="filterLeaves('ALL',this)">All Requests</span>
+          <span class="chip" onclick="filterLeaves('PENDING',this)">Pending</span>
+          <span class="chip" onclick="filterLeaves('APPROVED',this)">Approved</span>
+          <span class="chip" onclick="filterLeaves('REJECTED',this)">Rejected</span>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>Request ID</th><th>Employee</th><th>From</th><th>To</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="leave-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HR: PAYROLL -->
+    <div class="panel" id="hr-payroll">
+      <div class="panel-body">
+        <div class="payroll-cta">
+          <div class="payroll-icon-box" id="payroll-icon-box">⏳</div>
+          <div class="payroll-cta-text">
+            <h4 id="payroll-status-text">Payroll not yet processed for this month</h4>
+            <p id="payroll-month-text">Process payroll for all active employees. Calculates Basic, HRA (40%), PF (12%) and Net Pay based on attendance records.</p>
+          </div>
+          <button class="btn btn-hr" id="process-payroll-btn" onclick="processPayroll()" style="flex-shrink:0">
+            ⚡ Process Payroll
+          </button>
+        </div>
+
+        <div class="card" id="payroll-records-section" style="display:none">
+          <div class="card-head">
+            <h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              Salary Records
+            </h4>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>Emp ID</th><th>Name</th><th>Basic</th><th>HRA</th><th>PF Deduction</th><th>Net Pay</th></tr>
+              </thead>
+              <tbody id="payroll-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /hr-screen -->
+
+<!-- ════════ EMPLOYEE SCREEN ════════ -->
+<div class="screen" id="emp-screen">
+
+  <aside class="sidebar emp-sidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-head">
+        <div class="s-logo">EMP</div>
+        <div class="s-title">
+          <h2>NexHR</h2>
+          <small>Employee Portal</small>
+        </div>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="user-avatar" id="emp-avatar-sb">EMP</div>
+        <div class="user-info">
+          <p id="emp-user-name-sb">Employee</p>
+          <span id="emp-user-role-sb">—</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">My Space</div>
+        <button class="nav-btn active" onclick="showPanel('emp','profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          My Profile
+        </button>
+        <button class="nav-btn" onclick="showPanel('emp','myattendance')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Attendance
+        </button>
+        <div class="nav-section-label">Leave</div>
+        <button class="nav-btn" onclick="showPanel('emp','applyleave')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Apply Leave
+        </button>
+        <button class="nav-btn" onclick="showPanel('emp','myleaves')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          My Leaves
+        </button>
+        <div class="nav-section-label">Finance</div>
+        <button class="nav-btn" onclick="showPanel('emp','payslip')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Payslip
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h3 id="emp-topbar-title">My Profile</h3>
+        <p id="emp-topbar-sub">View and manage your information</p>
+      </div>
+      <div class="topbar-right">
+        <div class="tb-chip"><span class="dot"></span><span id="today-date-emp"></span></div>
+      </div>
+    </div>
+
+    <!-- EMP: PROFILE -->
+    <div class="panel active" id="emp-profile">
+      <div class="panel-body">
+        <div class="profile-hero">
+          <div class="big-avatar" id="emp-avatar-initials">EMP</div>
+          <div class="profile-details">
+            <h2 id="emp-profile-name">—</h2>
+            <div class="profile-role" id="emp-profile-designation">—</div>
+            <div class="profile-meta-grid">
+              <div class="profile-meta-item"><label>Employee ID</label><span id="emp-profile-id">—</span></div>
+              <div class="profile-meta-item"><label>Department</label><span id="emp-profile-dept">—</span></div>
+              <div class="profile-meta-item"><label>Email</label><span id="emp-profile-email">—</span></div>
+              <div class="profile-meta-item"><label>Mobile</label><span id="emp-profile-mobile">—</span></div>
+            </div>
+          </div>
+          <button class="btn btn-emp" style="margin-left:auto;align-self:flex-start" onclick="openUpdateProfile()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit Profile
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMP: ATTENDANCE -->
+    <div class="panel" id="emp-myattendance">
+      <div class="panel-body">
+        <div class="att-grid">
+          <div class="att-kpi full-kpi">
+            <div class="att-num" id="emp-full-days">0</div>
+            <div class="att-lbl">Full Days</div>
+          </div>
+          <div class="att-kpi half-kpi">
+            <div class="att-num" id="emp-half-days">0</div>
+            <div class="att-lbl">Half Days</div>
+          </div>
+          <div class="att-kpi abs-kpi">
+            <div class="att-num" id="emp-absent-days">0</div>
+            <div class="att-lbl">Absent</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h4>Monthly Attendance Log</h4></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Status</th></tr></thead>
+              <tbody id="emp-att-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMP: APPLY LEAVE -->
+    <div class="panel" id="emp-applyleave">
+      <div class="panel-body">
+        <div class="card" style="max-width:520px">
+          <div class="card-head">
+            <h4>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              New Leave Request
+            </h4>
+          </div>
+          <div class="card-body">
+            <div class="form-grid" style="grid-template-columns:1fr 1fr">
+              <div class="fg">
+                <label>Start Date</label>
+                <input type="date" id="leave-start" />
+              </div>
+              <div class="fg">
+                <label>End Date</label>
+                <input type="date" id="leave-end" />
+              </div>
+              <div class="fg full">
+                <label>Reason</label>
+                <textarea id="leave-reason" placeholder="Describe your reason for leave..."></textarea>
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-emp" onclick="submitLeave()">Submit Request</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMP: MY LEAVES -->
+    <div class="panel" id="emp-myleaves">
+      <div class="panel-body">
+        <div class="card">
+          <div class="card-head"><h4>My Leave History</h4></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Request ID</th><th>From</th><th>To</th><th>Reason</th><th>Status</th></tr></thead>
+              <tbody id="emp-leave-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMP: PAYSLIP -->
+    <div class="panel" id="emp-payslip">
+      <div class="panel-body">
+        <div class="card" style="max-width:440px;margin-bottom:20px">
+          <div class="card-head"><h4>Select Month</h4></div>
+          <div class="card-body">
+            <div style="display:flex;gap:10px;align-items:center">
+              <input type="month" id="payslip-month" style="flex:1;background:var(--surface3);border:1.5px solid var(--border2);border-radius:var(--r3);padding:11px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;outline:none;border:1.5px solid var(--border2)" />
+              <button class="btn btn-emp" onclick="loadPayslip()">View →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="salary-slip" style="display:none;max-width:440px">
+          <div class="payslip-card">
+            <div class="payslip-header">
+              <div>
+                <h3>Salary Slip</h3>
+                <span id="payslip-period">—</span>
+              </div>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div class="payslip-body">
+              <div class="pay-row">
+                <span class="pay-lbl">Basic Salary</span>
+                <span class="pay-amt" id="slip-basic">₹0</span>
+              </div>
+              <div class="pay-row">
+                <span class="pay-lbl">HRA (40%)</span>
+                <span class="pay-amt" id="slip-hra">₹0</span>
+              </div>
+              <div class="pay-row deduction">
+                <span class="pay-lbl">PF Deduction (12%)</span>
+                <span class="pay-amt" id="slip-pfContribution">−₹0</span>
+              </div>
+            </div>
+            <div class="pay-total">
+              <span class="pay-lbl">Net Pay</span>
+              <span class="pay-amt" id="slip-net">₹0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════ MODALS ════════ -->
+
+<!-- Add Employee -->
+<div class="modal-overlay" id="add-emp-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Add New Employee</h3>
+      <button class="modal-close" onclick="closeModal('add-emp-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="fg full">
+          <label>Full Name</label>
+          <input type="text" id="new-emp-name" placeholder="e.g. Priya Sharma" />
+        </div>
+        <div class="fg">
+          <label>Email</label>
+          <input type="email" id="new-emp-email" placeholder="priya@company.com" />
+        </div>
+        <div class="fg">
+          <label>Mobile</label>
+          <input type="tel" id="new-emp-mobile" placeholder="9876543210" />
+        </div>
+        <div class="fg">
+          <label>Department</label>
+          <input type="text" id="new-emp-dept" placeholder="e.g. Engineering" />
+        </div>
+        <div class="fg">
+          <label>Designation</label>
+          <input type="text" id="new-emp-desig" placeholder="e.g. Developer" />
+        </div>
+        <div class="fg full">
+          <label>Day Wage (₹)</label>
+          <input type="number" id="new-emp-wage" placeholder="1500" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('add-emp-modal')">Cancel</button>
+      <button class="btn btn-hr" onclick="addEmployee()">Add Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mark Attendance -->
+<div class="modal-overlay" id="mark-att-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Mark Attendance</h3>
+      <button class="modal-close" onclick="closeModal('mark-att-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="fg">
+          <label>Employee</label>
+          <select id="att-emp-select"></select>
+        </div>
+        <div class="fg">
+          <label>Status</label>
+          <select id="att-value-select">
+            <option value="1.0">✅ Full Day</option>
+            <option value="0.5">🟡 Half Day</option>
+            <option value="0.0">❌ Absent</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('mark-att-modal')">Cancel</button>
+      <button class="btn btn-hr" onclick="markAttendance()">Save Attendance</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Department -->
+<div class="modal-overlay" id="edit-dept-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Edit Department</h3>
+      <button class="modal-close" onclick="closeModal('edit-dept-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-dept-empid" />
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="fg">
+          <label>Department</label>
+          <input type="text" id="edit-dept-dept" />
+        </div>
+        <div class="fg">
+          <label>Designation</label>
+          <input type="text" id="edit-dept-desig" />
+        </div>
+        <div class="fg">
+          <label>Day Wage (₹)</label>
+          <input type="number" id="edit-dept-wage" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('edit-dept-modal')">Cancel</button>
+      <button class="btn btn-emp" onclick="saveDept()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Update Profile -->
+<div class="modal-overlay" id="update-profile-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Edit Profile</h3>
+      <button class="modal-close" onclick="closeModal('update-profile-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="fg">
+          <label>Mobile Number</label>
+          <input type="tel" id="upd-mobile" />
+        </div>
+        <div class="fg">
+          <label>Email Address</label>
+          <input type="email" id="upd-email" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('update-profile-modal')">Cancel</button>
+      <button class="btn btn-emp" onclick="updateProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span class="toast-dot" id="toast-dot"></span>
+  <span id="toast-msg">Done</span>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE & DATA
+// ═══════════════════════════════════════
+const COLORS = ['#6c63ff','#f05a7e','#00d9a3','#ffc043','#4fc3f7','#ff7043','#ab47bc','#26a69a'];
+let colorMap = {};
+let colorIdx = 0;
+
+function empColor(name) {
+  if (!colorMap[name]) colorMap[name] = COLORS[colorIdx++ % COLORS.length];
+  return colorMap[name];
+}
+
+const state = {
+  currentRole: null,
+  currentEmpId: null,
+  payrollProcessed: false,
+  employees: [
+    { empId:'EMP001', empName:'Arjun Kumar',    mobileNum:'9876543210', emailId:'arjun@nexhr.in',   status:'ACTIVE' },
+    { empId:'EMP002', empName:'Priya Sharma',   mobileNum:'9876543211', emailId:'priya@nexhr.in',   status:'ACTIVE' },
+    { empId:'EMP003', empName:'Rahul Singh',    mobileNum:'9876543212', emailId:'rahul@nexhr.in',   status:'ACTIVE' },
+    { empId:'EMP004', empName:'Sneha Nair',     mobileNum:'9876543213', emailId:'sneha@nexhr.in',   status:'ACTIVE' },
+    { empId:'EMP005', empName:'Vikram Patel',   mobileNum:'9876543214', emailId:'vikram@nexhr.in',  status:'INACTIVE' },
+  ],
+  departments: [
+    { empId:'EMP001', department:'Engineering',  designation:'Senior Dev',      dayWage:2000 },
+    { empId:'EMP002', department:'HR',           designation:'HR Executive',    dayWage:1800 },
+    { empId:'EMP003', department:'Engineering',  designation:'Junior Dev',      dayWage:1500 },
+    { empId:'EMP004', department:'Design',       designation:'UI/UX Designer',  dayWage:1700 },
+    { empId:'EMP005', department:'Marketing',    designation:'Marketing Lead',  dayWage:1600 },
+  ],
+  attendance: (() => {
+    const today = new Date().toISOString().slice(0,10);
+    return [
+      { empId:'EMP001', date:today, attendanceValue:1.0 },
+      { empId:'EMP002', date:today, attendanceValue:1.0 },
+      { empId:'EMP003', date:today, attendanceValue:0.5 },
+      { empId:'EMP004', date:today, attendanceValue:1.0 },
+    ];
+  })(),
+  leaveRequests: [
+    { requestId:'LR001', empId:'EMP001', startDate:'2025-01-20', endDate:'2025-01-22', reason:'Family function', status:'PENDING' },
+    { requestId:'LR002', empId:'EMP003', startDate:'2025-01-18', endDate:'2025-01-19', reason:'Medical leave',   status:'PENDING' },
+    { requestId:'LR003', empId:'EMP002', startDate:'2025-01-10', endDate:'2025-01-10', reason:'Personal work',  status:'APPROVED' },
+  ],
+  salaries: []
+};
+
+let empCounter = 6;
+let currentLeaveFilter = 'ALL';
+
+function getEmp(id)  { return state.employees.find(e => e.empId === id); }
+function getDept(id) { return state.departments.find(d => d.empId === id); }
+function initials(name) { return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+
+// ═══════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════
+let toastTimer;
+function toast(msg, type='ok') {
+  const el = document.getElementById('toast');
+  const dot = document.getElementById('toast-dot');
+  const msgEl = document.getElementById('toast-msg');
+  dot.style.background = type === 'ok' ? 'var(--green)' : type === 'warn' ? 'var(--yellow)' : 'var(--red)';
+  msgEl.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+function badge(status) {
+  const map = {
+    ACTIVE:   '<span class="badge badge-active">● Active</span>',
+    INACTIVE: '<span class="badge badge-inactive">● Inactive</span>',
+    PENDING:  '<span class="badge badge-pending">⧖ Pending</span>',
+    APPROVED: '<span class="badge badge-approved">✓ Approved</span>',
+    REJECTED: '<span class="badge badge-rejected">✕ Rejected</span>',
+    'Full Day':'<span class="badge badge-full">Full Day</span>',
+    'Half Day':'<span class="badge badge-half">Half Day</span>',
+    'Absent':  '<span class="badge badge-absent">Absent</span>',
+  };
+  return map[status] || `<span class="badge">${status}</span>`;
+}
+
+function miniAvatar(name) {
+  const c = empColor(name);
+  return `<div class="mini-avatar" style="background:${c}22;color:${c}">${initials(name)}</div>`;
+}
+
+// ═══════════════════════════════════════
+// SCREENS & PANELS
+// ═══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+const panelTitles = {
+  hr: {
+    overview:    ['Dashboard Overview', 'Welcome back, HR Admin'],
+    employees:   ['Employee Directory', 'Manage your workforce'],
+    departments: ['Departments', 'Assign and manage designations'],
+    attendance:  ['Attendance', 'Mark and track daily attendance'],
+    leaves:      ['Leave Requests', 'Review and process leave applications'],
+    payroll:     ['Payroll', 'Process and view salary details'],
+  },
+  emp: {
+    profile:      ['My Profile', 'View and update your information'],
+    myattendance: ['My Attendance', 'Current month attendance overview'],
+    applyleave:   ['Apply Leave', 'Submit a leave request for HR approval'],
+    myleaves:     ['My Leaves', 'Track your submitted leave applications'],
+    payslip:      ['My Payslip', 'View your salary details'],
+  }
+};
+
+function showPanel(role, panelId) {
+  const prefix = role === 'hr' ? 'hr' : 'emp';
+  document.querySelectorAll(`#${role}-screen .panel`).forEach(p => p.classList.remove('active'));
+  document.getElementById(`${prefix}-${panelId}`).classList.add('active');
+
+  document.querySelectorAll(`#${role}-screen .nav-btn`).forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`#${role}-screen .nav-btn`).forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(`'${panelId}'`)) {
+      b.classList.add('active');
+    }
+  });
+
+  const titles = panelTitles[role]?.[panelId];
+  if (titles) {
+    if (role === 'hr') {
+      document.getElementById('hr-topbar-title').textContent = titles[0];
+      document.getElementById('hr-topbar-sub').textContent = titles[1];
+    } else {
+      document.getElementById('emp-topbar-title').textContent = titles[0];
+      document.getElementById('emp-topbar-sub').textContent = titles[1];
+    }
+  }
+
+  if (role === 'hr') {
+    if (panelId === 'employees')   { renderEmpTable(); }
+    if (panelId === 'departments') { renderDeptTable(); }
+    if (panelId === 'attendance')  { renderAttTable(); populateAttSelect(); }
+    if (panelId === 'leaves')      { renderLeaveTable(currentLeaveFilter); }
+    if (panelId === 'payroll')     { renderPayroll(); }
+    if (panelId === 'overview')    { renderHROverview(); }
+  }
+
+  if (role === 'emp') {
+    if (panelId === 'myattendance') renderMyAttendance();
+    if (panelId === 'myleaves')     renderMyLeaves();
+    if (panelId === 'profile')      renderEmpProfile();
+  }
+}
+
+// ═══════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════
+function selectRole(role) {
+  document.querySelectorAll('.role-tab').forEach(c => c.classList.remove('selected'));
+  if (role === 'hr') {
+    document.getElementById('role-hr').classList.add('selected');
+    document.getElementById('id-label').textContent = 'HR ID';
+    document.getElementById('login-id').placeholder = 'e.g. HR001';
+    document.getElementById('login-btn').className = 'signin-btn hr-btn';
+    document.getElementById('login-btn').textContent = 'Sign In →';
+  } else {
+    document.getElementById('role-emp').classList.add('selected');
+    document.getElementById('id-label').textContent = 'Employee ID';
+    document.getElementById('login-id').placeholder = 'e.g. EMP001';
+    document.getElementById('login-btn').className = 'signin-btn emp-btn';
+    document.getElementById('login-btn').textContent = 'Sign In →';
+  }
+  state.currentRole = role;
+}
+
+function doLogin() {
+  const id = document.getElementById('login-id').value.trim().toUpperCase();
+  const role = state.currentRole || 'hr';
+
+  if (role === 'hr') {
+    if (id !== 'HR001') { toast('Invalid HR ID. Use HR001', 'err'); return; }
+    state.currentRole = 'hr';
+    const today = new Date().toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+    document.getElementById('today-date-hr').textContent = today;
+    showScreen('hr-screen');
+    renderHROverview();
+    updateLeaveBadge();
+  } else {
+    const emp = getEmp(id);
+    if (!emp) { toast('Employee not found. Try EMP001–EMP005', 'err'); return; }
+    state.currentRole = 'emp';
+    state.currentEmpId = id;
+    const today = new Date().toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+    document.getElementById('today-date-emp').textContent = today;
+    document.getElementById('emp-avatar-sb').textContent = initials(emp.empName);
+    document.getElementById('emp-user-name-sb').textContent = emp.empName;
+    const dept = getDept(id);
+    document.getElementById('emp-user-role-sb').textContent = dept ? dept.designation : '—';
+    showScreen('emp-screen');
+    initEmp();
+  }
+}
+
+function logout() {
+  state.currentRole = null;
+  state.currentEmpId = null;
+  document.getElementById('login-id').value = '';
+  selectRole('hr');
+  showScreen('login-screen');
+  // reset HR panels
+  document.querySelectorAll('#hr-screen .panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('hr-overview').classList.add('active');
+  document.querySelectorAll('#hr-screen .nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('#hr-screen .nav-btn').classList.add('active');
+  // reset EMP panels
+  document.querySelectorAll('#emp-screen .panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('emp-profile').classList.add('active');
+}
+
+// ═══════════════════════════════════════
+// HR RENDERS
+// ═══════════════════════════════════════
+function renderHROverview() {
+  const active = state.employees.filter(e => e.status === 'ACTIVE');
+  document.getElementById('stat-total').textContent = active.length;
+
+  const today = new Date().toISOString().slice(0,10);
+  const presentToday = state.attendance.filter(a => a.date === today && a.attendanceValue > 0).length;
+  document.getElementById('stat-present').textContent = presentToday;
+
+  const pStatus = state.payrollProcessed ? 'Processed' : 'Pending';
+  document.getElementById('stat-payroll').textContent = pStatus;
+  const badge = document.getElementById('stat-payroll-badge');
+  badge.textContent = pStatus;
+  badge.className = 'kpi-trend ' + (state.payrollProcessed ? 'trend-up' : 'trend-warn');
+
+  // Dept grid
+  const deptMap = {};
+  active.forEach(emp => {
+    const d = getDept(emp.empId);
+    if (d) {
+      if (!deptMap[d.department]) deptMap[d.department] = { count:0, wages:[] };
+      deptMap[d.department].count++;
+      deptMap[d.department].wages.push(d.dayWage);
+    }
+  });
+
+  const grid = document.getElementById('dept-overview-grid');
+  grid.innerHTML = Object.entries(deptMap).map(([dept, info]) => {
+    const avg = Math.round(info.wages.reduce((a,b)=>a+b,0)/info.wages.length);
+    return `
+      <div class="dept-mini">
+        <h5>${dept}</h5>
+        <div class="dept-count">${info.count}</div>
+        <small>${info.count === 1 ? 'employee' : 'employees'} · Avg ₹${avg.toLocaleString('en-IN')}/day</small>
+      </div>`;
+  }).join('') || '<p style="color:var(--text3);font-size:13px;">No department data.</p>';
+}
+
+function renderEmpTable() {
+  const tbody = document.getElementById('emp-table');
+  if (!state.employees.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">👥</div><strong>No employees</strong><p>Add your first employee to get started.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.employees.map(e => `
+    <tr>
+      <td>${e.empId}</td>
+      <td><div class="td-name">${miniAvatar(e.empName)}<span>${e.empName}</span></div></td>
+      <td>${e.emailId}</td>
+      <td>${e.mobileNum}</td>
+      <td>${badge(e.status)}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm ${e.status==='ACTIVE'?'btn-danger':'btn-success'}" onclick="toggleStatus('${e.empId}')">
+            ${e.status==='ACTIVE'?'Deactivate':'Activate'}
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function renderDeptTable() {
+  const tbody = document.getElementById('dept-table');
+  tbody.innerHTML = state.departments.map(d => {
+    const emp = getEmp(d.empId);
+    const name = emp ? emp.empName : '—';
+    return `
+      <tr>
+        <td>${d.empId}</td>
+        <td><div class="td-name">${miniAvatar(name)}<span>${name}</span></div></td>
+        <td>${d.department}</td>
+        <td>${d.designation}</td>
+        <td style="font-family:'JetBrains Mono',monospace">${fmt(d.dayWage)}</td>
+        <td>
+          <button class="btn btn-ghost btn-sm" onclick="openEditDept('${d.empId}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function renderAttTable() {
+  const tbody = document.getElementById('att-table');
+  const recs = [...state.attendance].sort((a,b) => b.date.localeCompare(a.date));
+  if (!recs.length) {
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty"><div class="empty-icon">📋</div><strong>No records</strong><p>Mark attendance to see data.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = recs.map(a => {
+    const emp = getEmp(a.empId);
+    const name = emp ? emp.empName : a.empId;
+    const statusText = a.attendanceValue===1.0?'Full Day':a.attendanceValue===0.5?'Half Day':'Absent';
+    return `
+      <tr>
+        <td>${a.empId}</td>
+        <td><div class="td-name">${miniAvatar(name)}<span>${name}</span></div></td>
+        <td>${a.date}</td>
+        <td>${badge(statusText)}</td>
+      </tr>`;
+  }).join('');
+}
+
+function filterLeaves(filter, el) {
+  currentLeaveFilter = filter;
+  document.querySelectorAll('#hr-leaves .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderLeaveTable(filter);
+}
+
+function renderLeaveTable(filter) {
+  const tbody = document.getElementById('leave-table');
+  let recs = state.leaveRequests;
+  if (filter !== 'ALL') recs = recs.filter(l => l.status === filter);
+
+  const pending = state.leaveRequests.filter(l => l.status === 'PENDING').length;
+  updateLeaveBadge();
+
+  if (!recs.length) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">🗓</div><strong>No leave requests</strong><p>${filter === 'ALL' ? 'No requests submitted yet.' : `No ${filter.toLowerCase()} requests.`}</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = recs.map(l => {
+    const emp = getEmp(l.empId);
+    const name = emp ? emp.empName : l.empId;
+    const actions = l.status === 'PENDING' ? `
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-success btn-sm" onclick="updateLeave('${l.requestId}','APPROVED')">Approve</button>
+        <button class="btn btn-danger btn-sm"  onclick="updateLeave('${l.requestId}','REJECTED')">Reject</button>
+      </div>` : '—';
+    return `
+      <tr>
+        <td>${l.requestId}</td>
+        <td><div class="td-name">${miniAvatar(name)}<span>${name}</span></div></td>
+        <td>${l.startDate}</td>
+        <td>${l.endDate}</td>
+        <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.reason}</td>
+        <td>${badge(l.status)}</td>
+        <td>${actions}</td>
+      </tr>`;
+  }).join('');
+}
+
+function updateLeaveBadge() {
+  const pending = state.leaveRequests.filter(l => l.status === 'PENDING').length;
+  const badge = document.getElementById('leave-badge-nav');
+  if (badge) {
+    badge.style.display = pending > 0 ? 'inline' : 'none';
+    badge.textContent = pending;
+    const btn = document.getElementById('nav-hr-leaves');
+    if (btn) btn.classList.toggle('has-badge', pending > 0);
+  }
+}
+
+function renderPayroll() {
+  const monthEl = document.getElementById('payroll-month-text');
+  const dt = new Date();
+  monthEl.textContent = `Month: ${dt.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}`;
+
+  if (state.payrollProcessed) {
+    document.getElementById('payroll-status-text').textContent = '✓ Payroll processed successfully';
+    document.getElementById('payroll-icon-box').textContent = '✅';
+    document.getElementById('process-payroll-btn').textContent = '✓ Payroll Done';
+    document.getElementById('process-payroll-btn').disabled = true;
+    document.getElementById('process-payroll-btn').style.opacity = '0.5';
+  }
+
+  const section = document.getElementById('payroll-records-section');
+  if (!state.salaries.length) { section.style.display = 'none'; return; }
+
+  section.style.display = 'block';
+  const tbody = document.getElementById('payroll-table');
+  let totalNet = 0;
+  tbody.innerHTML = state.salaries.map(s => {
+    const emp = getEmp(s.empId);
+    const name = emp ? emp.empName : s.empId;
+    totalNet += s.netPay;
+    return `
+      <tr>
+        <td>${s.empId}</td>
+        <td><div class="td-name">${miniAvatar(name)}<span>${name}</span></div></td>
+        <td style="font-family:'JetBrains Mono',monospace">${fmt(s.basic)}</td>
+        <td style="font-family:'JetBrains Mono',monospace">${fmt(s.hra)}</td>
+        <td style="font-family:'JetBrains Mono',monospace;color:var(--red)">−${fmt(s.pfContribution)}</td>
+        <td style="font-family:'JetBrains Mono',monospace;color:var(--green);font-weight:700">${fmt(s.netPay)}</td>
+      </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// HR ACTIONS
+// ═══════════════════════════════════════
+function addEmployee() {
+  const name  = document.getElementById('new-emp-name').value.trim();
+  const email = document.getElementById('new-emp-email').value.trim();
+  const mobile= document.getElementById('new-emp-mobile').value.trim();
+  const dept  = document.getElementById('new-emp-dept').value.trim();
+  const desig = document.getElementById('new-emp-desig').value.trim();
+  const wage  = parseFloat(document.getElementById('new-emp-wage').value);
+
+  if (!name || !email || !mobile || !dept || !desig || isNaN(wage)) {
+    toast('Please fill all fields!', 'warn'); return;
+  }
+
+  const id = 'EMP00' + empCounter++;
+  state.employees.push({ empId:id, empName:name, mobileNum:mobile, emailId:email, status:'ACTIVE' });
+  state.departments.push({ empId:id, department:dept, designation:desig, dayWage:wage });
+  closeModal('add-emp-modal');
+  ['new-emp-name','new-emp-email','new-emp-mobile','new-emp-dept','new-emp-desig','new-emp-wage'].forEach(f => document.getElementById(f).value = '');
+  renderEmpTable();
+  populateAttSelect();
+  renderHROverview();
+  toast(`${name} added successfully!`);
+}
+
+function toggleStatus(empId) {
+  const emp = getEmp(empId);
+  if (emp) {
+    emp.status = emp.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    renderEmpTable();
+    renderHROverview();
+    toast(`${emp.empName} ${emp.status === 'ACTIVE' ? 'activated' : 'deactivated'}`);
+  }
+}
+
+function openEditDept(empId) {
+  const d = getDept(empId);
+  if (!d) return;
+  document.getElementById('edit-dept-empid').value = empId;
+  document.getElementById('edit-dept-dept').value = d.department;
+  document.getElementById('edit-dept-desig').value = d.designation;
+  document.getElementById('edit-dept-wage').value = d.dayWage;
+  openModal('edit-dept-modal');
+}
+
+function saveDept() {
+  const empId = document.getElementById('edit-dept-empid').value;
+  const d = getDept(empId);
+  if (!d) return;
+  d.department  = document.getElementById('edit-dept-dept').value.trim();
+  d.designation = document.getElementById('edit-dept-desig').value.trim();
+  d.dayWage     = parseFloat(document.getElementById('edit-dept-wage').value);
+  closeModal('edit-dept-modal');
+  renderDeptTable();
+  toast('Department updated!');
+}
+
+function populateAttSelect() {
+  const sel = document.getElementById('att-emp-select');
+  const active = state.employees.filter(e => e.status === 'ACTIVE');
+  sel.innerHTML = active.map(e => `<option value="${e.empId}">${e.empName} (${e.empId})</option>`).join('');
+}
+
+function markAttendance() {
+  const empId = document.getElementById('att-emp-select').value;
+  const value = parseFloat(document.getElementById('att-value-select').value);
+  const today = new Date().toISOString().slice(0,10);
+
+  const existing = state.attendance.find(a => a.empId === empId && a.date === today);
+  if (existing) { existing.attendanceValue = value; }
+  else { state.attendance.push({ empId, date:today, attendanceValue:value }); }
+
+  closeModal('mark-att-modal');
+  renderAttTable();
+  renderHROverview();
+  toast('Attendance saved!');
+}
+
+function updateLeave(reqId, status) {
+  const req = state.leaveRequests.find(l => l.requestId === reqId);
+  if (req) {
+    req.status = status;
+    renderLeaveTable(currentLeaveFilter);
+    updateLeaveBadge();
+    toast(`Leave request ${status.toLowerCase()}!`, status === 'APPROVED' ? 'ok' : 'err');
+  }
+}
+
+function processPayroll() {
+  if (state.payrollProcessed) { toast('Payroll already processed!', 'warn'); return; }
+
+  const yearMonth = new Date().toISOString().slice(0,7);
+  const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth()+1, 0).getDate();
+  const active = state.employees.filter(e => e.status === 'ACTIVE');
+
+  state.salaries = active.map(emp => {
+    const dept = getDept(emp.empId);
+    if (!dept) return null;
+    const attRecs = state.attendance.filter(a => a.empId === emp.empId && a.date.startsWith(yearMonth));
+    const daysPresent = attRecs.reduce((s,a) => s + a.attendanceValue, 0);
+    const basic = Math.round(dept.dayWage * Math.max(daysPresent, 1));
+    const hra   = Math.round(basic * 0.4);
+    const pf    = Math.round(basic * 0.12);
+    const net   = basic + hra - pf;
+    return { empId:emp.empId, basic, hra, pfContribution:pf, netPay:net, month:yearMonth };
+  }).filter(Boolean);
+
+  state.payrollProcessed = true;
+  renderPayroll();
+  renderHROverview();
+  toast('Payroll processed for all employees! 🎉');
+}
+
+// ═══════════════════════════════════════
+// EMPLOYEE RENDERS
+// ═══════════════════════════════════════
+function initEmp() {
+  renderEmpProfile();
+  renderMyAttendance();
+  renderMyLeaves();
+}
+
+function renderEmpProfile() {
+  const emp  = getEmp(state.currentEmpId);
+  const dept = getDept(state.currentEmpId);
+  if (!emp) return;
+
+  document.getElementById('emp-profile-name').textContent        = emp.empName;
+  document.getElementById('emp-profile-id').textContent          = emp.empId;
+  document.getElementById('emp-profile-email').textContent       = emp.emailId;
+  document.getElementById('emp-profile-mobile').textContent      = emp.mobileNum;
+  document.getElementById('emp-profile-dept').textContent        = dept ? dept.department : '—';
+  document.getElementById('emp-profile-designation').textContent = dept ? dept.designation + ' · ' + dept.department : '—';
+
+  const ini = initials(emp.empName);
+  document.getElementById('emp-avatar-initials').textContent = ini;
+  document.getElementById('emp-avatar-sb').textContent       = ini;
+  document.getElementById('emp-user-name-sb').textContent    = emp.empName;
+}
+
+function openUpdateProfile() {
+  const emp = getEmp(state.currentEmpId);
+  if (emp) {
+    document.getElementById('upd-mobile').value = emp.mobileNum;
+    document.getElementById('upd-email').value  = emp.emailId;
+  }
+  openModal('update-profile-modal');
+}
+
+function updateProfile() {
+  const emp = getEmp(state.currentEmpId);
+  if (!emp) return;
+  const mobile = document.getElementById('upd-mobile').value.trim();
+  const email  = document.getElementById('upd-email').value.trim();
+  if (mobile) emp.mobileNum = mobile;
+  if (email)  emp.emailId  = email;
+  closeModal('update-profile-modal');
+  renderEmpProfile();
+  toast('Profile updated!');
+}
+
+function renderMyAttendance() {
+  const empId = state.currentEmpId;
+  const ym = new Date().toISOString().slice(0,7);
+  const recs = state.attendance.filter(a => a.empId === empId && a.date.startsWith(ym));
+
+  let full=0, half=0, absent=0;
+  recs.forEach(a => { if(a.attendanceValue===1.0) full++; else if(a.attendanceValue===0.5) half++; else absent++; });
+
+  document.getElementById('emp-full-days').textContent   = full;
+  document.getElementById('emp-half-days').textContent   = half;
+  document.getElementById('emp-absent-days').textContent = absent;
+
+  const tbody = document.getElementById('emp-att-table');
+  if (!recs.length) {
+    tbody.innerHTML = `<tr><td colspan="2"><div class="empty"><div class="empty-icon">📋</div><strong>No records</strong><p>No attendance records for this month.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = recs.sort((a,b) => a.date.localeCompare(b.date)).map(a => {
+    const s = a.attendanceValue===1.0?'Full Day':a.attendanceValue===0.5?'Half Day':'Absent';
+    return `<tr><td>${a.date}</td><td>${badge(s)}</td></tr>`;
+  }).join('');
+}
+
+function submitLeave() {
+  const start  = document.getElementById('leave-start').value;
+  const end    = document.getElementById('leave-end').value;
+  const reason = document.getElementById('leave-reason').value.trim();
+
+  if (!start || !end || !reason) { toast('Please fill all fields!', 'warn'); return; }
+  if (start > end) { toast('End date must be after start date!', 'warn'); return; }
+
+  const id = 'LR' + Math.random().toString(36).substr(2,6).toUpperCase();
+  state.leaveRequests.push({ requestId:id, empId:state.currentEmpId, startDate:start, endDate:end, reason, status:'PENDING' });
+
+  document.getElementById('leave-start').value = '';
+  document.getElementById('leave-end').value   = '';
+  document.getElementById('leave-reason').value = '';
+
+  toast('Leave request submitted!');
+  showPanel('emp','myleaves');
+}
+
+function renderMyLeaves() {
+  const recs = state.leaveRequests.filter(l => l.empId === state.currentEmpId);
+  const tbody = document.getElementById('emp-leave-table');
+  if (!recs.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="empty-icon">🗓</div><strong>No leave requests</strong><p>Apply for leave to see records here.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = recs.map(l => `
+    <tr>
+      <td>${l.requestId}</td>
+      <td>${l.startDate}</td>
+      <td>${l.endDate}</td>
+      <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.reason}</td>
+      <td>${badge(l.status)}</td>
+    </tr>`).join('');
+}
+
+function loadPayslip() {
+  const month = document.getElementById('payslip-month').value;
+  if (!month) { toast('Select a month!', 'warn'); return; }
+
+  const sal  = state.salaries.find(s => s.empId === state.currentEmpId && s.month === month);
+  const slip = document.getElementById('salary-slip');
+
+  if (!sal) {
+    slip.style.display = 'none';
+    toast('No salary record found. Payroll may not be processed yet.', 'warn');
+    return;
+  }
+
+  const dt = new Date(month + '-01');
+  document.getElementById('payslip-period').textContent     = dt.toLocaleDateString('en-IN', { month:'long', year:'numeric' });
+  document.getElementById('slip-basic').textContent         = fmt(sal.basic);
+  document.getElementById('slip-hra').textContent           = fmt(sal.hra);
+  document.getElementById('slip-pfContribution').textContent= '−' + fmt(sal.pfContribution);
+  document.getElementById('slip-net').textContent           = fmt(sal.netPay);
+  slip.style.display = 'block';
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+selectRole('hr');
+</script>
+</body>
+</html>
